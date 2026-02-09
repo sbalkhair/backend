@@ -1,0 +1,159 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Gender {
+  MALE
+  FEMALE
+}
+
+enum Role {
+  ADMIN
+  ATTENDANT
+}
+
+enum CustomerType {
+  RETAIL
+  WHOLESALE
+  DISTRIBUTOR
+  OTHER
+}
+
+enum SupplierType {
+  MANUFACTURER
+  DISTRIBUTOR
+  WHOLESALER
+  RETAILER
+  OTHER
+}
+
+model User {
+  id          String    @id @default(cuid())
+  password    String
+  email       String    @unique
+  firstName   String
+  lastName    String
+  phone       String
+  dateOfBirth DateTime?
+  gender      Gender
+  image       String?
+  role        Role      @default(ATTENDANT)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  shops       Shop[]
+}
+
+model Shop {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  location     String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  admin        User     @relation(fields: [adminId], references: [id])
+  adminId      String
+  attendantIds String[]
+}
+
+model Customer {
+  id             String       @id @default(cuid())
+  customerType   CustomerType
+  firstName      String
+  lastName       String
+  phone          String       @unique
+  gender         Gender
+  maxCreditLimit Float
+  maxCreditDay   Int
+  taxPin         String?
+  dateOfBirth    DateTime?
+  email          String?
+  nationalId     String?      @unique
+  country        String
+  location       String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+}
+
+model Supplier {
+  id                 String       @id @default(cuid())
+  supplierType       SupplierType
+  name               String
+  contactPerson      String
+  phone              String       @unique
+  email              String?      @unique
+  location           String
+  country            String
+  website            String?
+  taxPin             String?
+  registrationNumber String?      @unique
+  bankAccountNumber  String?
+  bankName           String?
+  paymentTerms       String?
+  logo               String?
+  rating             Float?
+  notes              String?
+  products           Product[]
+  createdAt          DateTime     @default(now())
+  updatedAt          DateTime     @updatedAt
+}
+
+model Category {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Unit {
+  id           String    @id @default(cuid())
+  name         String
+  abbreviation String
+  slug         String    @unique
+  products     Product[]
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Brand {
+  id        String    @id @default(cuid())
+  name      String
+  slug      String    @unique
+  products  Product[]
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  alertQty    Int
+  cost        Float
+  price       Float
+  batchNumber String?
+  description String?
+  image       String?
+  tax         Int?
+  stockQty    Int
+  barCode     String?  @unique
+  sku         String   @unique
+  productCode String   @unique
+  slug        String   @unique
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  unit       Unit     @relation(fields: [unitId], references: [id])
+  unitId     String
+  brand      Brand    @relation(fields: [brandId], references: [id])
+  brandId    String
+  category   Category @relation(fields: [categoryId], references: [id])
+  categoryId String
+  supplier   Supplier @relation(fields: [supplierId], references: [id])
+  supplierId String
+}
